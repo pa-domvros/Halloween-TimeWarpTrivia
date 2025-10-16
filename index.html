@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Time Warp Tense Challenge</title>
+    <style>
+        /* CSS for a clean, modern look suitable for a classroom screen */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Orbitron:wght@500;700&display=swap');
+
+        /* 1. COMPACT LAYOUT FOR SINGLE SCREEN VIEW (ADJUSTED FOR SCROLLING) */
+        body {
+            background-color: #0d1a26; /* Dark space blue */
+            color: #ecf0f1; /* Light gray */
+            font-family: 'Roboto', sans-serif;
+            text-align: center;
+            padding: 5px; /* Reduced padding */
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-y: auto; 
+            overflow-x: hidden; /* Hide horizontal scrollbar caused by floating elements */
+            font-size: 95%; /* Slightly smaller base font */
+        }
+
+        header {
+            flex-shrink: 0;
+            padding: 5px 0;
+        }
+
+        h1, h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: #3498db; /* Neon Blue */
+            text-shadow: 2px 2px #000000;
+            margin: 2px 0; /* Reduced margin */
+        }
+
+        .scoreboard {
+            flex-shrink: 0;
+            margin: 5px auto; /* Reduced margin */
+            border: 4px solid #f39c12; /* Orange-Gold */
+            border-radius: 15px;
+            padding: 5px; /* Reduced padding */
+            max-width: 95%;
+        }
+
+        .scoreboard table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1.1em; /* Reduced score text size */
+            color: #2ecc71; /* Green Score */
+        }
+
+        .scoreboard th, .scoreboard td {
+            border: 2px solid #34495e;
+            padding: 3px; /* Reduced cell padding */
+        }
+        
+        /* Main challenge area takes remaining space */
+        .challenge-box {
+            flex-grow: 1; 
+            margin: 10px auto;
+            border: 4px solid #f39c12;
+            border-radius: 15px;
+            padding: 15px;
+            max-width: 95%;
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.5s; /* Smooth transitions */
+        }
+
+        .prompt-box {
+            background-color: #1c2e40;
+            padding: 15px; /* Reduced padding */
+            border-radius: 10px;
+            font-size: 1.5em; /* Reduced font size for main sentence */
+            font-weight: bold;
+            margin-top: 5px;
+            border-left: 5px solid #e74c3c; /* Red highlight */
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.5s, border-color 0.5s; /* Smooth transitions */
+        }
+
+        /* Styling for the Listening Area */
+        #listening-area {
+            background-color: #1c2e40;
+            border: 3px dashed #3498db;
+            border-radius: 5px;
+            color: #9b59b6; /* Purple */
+            padding: 15px; /* Reduced padding */
+            font-size: 1.2em; /* Reduced font size */
+            text-align: center;
+            margin-top: 10px;
+            min-height: 8vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0; 
+        }
+
+        .controls {
+            flex-shrink: 0;
+            margin-top: 10px;
+        }
+        
+        .action-button {
+            padding: 8px 15px; /* Reduced padding */
+            margin: 4px; /* Reduced margin */
+            font-size: 1.1em; /* Reduced font size */
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        /* Listen button style */
+        .listen-button {
+            background-color: #2ecc71; /* Emerald Green */
+            color: #1a1a1a;
+            border: none;
+            font-size: 1.4em; /* Reduced font size */
+            padding: 10px 20px; /* Reduced padding */
+            margin-bottom: 8px; /* Reduced margin */
+        }
+        
+        .new-challenge-button {
+             background-color: #e74c3c;
+             color: white;
+             border: none;
+        }
+
+        .reveal-button {
+            background-color: #f1c40f; /* Yellow */
+            color: #1a1a1a;
+            border: none;
+        }
+        
+        /* Styling for the new score buttons */
+        .score-button-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px; /* Reduced gap */
+            margin-top: 8px; /* Reduced margin */
+        }
+        
+        .score-button {
+            padding: 10px 5px; /* Reduced padding and font size */
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 3px solid white;
+        }
+
+        .score-bats { background-color: #8e44ad; color: white; border-color: #9b59b6; }
+        .score-spiders { background-color: #2c3e50; color: #ecf0f1; border-color: #34495e; }
+        .score-wolves { background-color: #d35400; color: white; border-color: #f1c40f; }
+        .score-ghosts { background-color: #16a085; color: white; border-color: #1abc9c; }
+        
+        /* Challenge Input Styling */
+        .challenge-setting {
+            margin-top: 8px; /* Reduced margin */
+            padding: 8px; /* Reduced padding */
+            background-color: #2c3e50;
+            border-radius: 8px;
+            color: #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em; /* Reduced font size */
+        }
+        .challenge-setting input {
+            background-color: #1c2e40;
+            color: #2ecc71;
+            border: 1px solid #f39c12;
+            padding: 4px;
+            width: 40px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        /* --- FLOATING EMOJI CSS --- */
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.7; }
+            50% { transform: translateY(-100vh) translateX(20vw) rotate(180deg); opacity: 0.4; }
+            100% { transform: translateY(-200vh) translateX(0) rotate(360deg); opacity: 0; }
+        }
+
+        .floating-emoji {
+            position: fixed;
+            bottom: -50px; /* Start below the screen */
+            z-index: -1; /* Send behind content */
+            pointer-events: none; /* Ignore clicks */
+            animation: float linear infinite;
+            font-size: 2em;
+        }
+        /* --- END FLOATING EMOJI CSS --- */
+        
+        footer {
+            flex-shrink: 0;
+            padding: 5px 0; /* Minimal padding */
+            font-size: 0.9em;
+            color: #f39c12;
+            border-top: 2px dashed #34495e;
+            margin-top: 5px; /* Reduced margin */
+        }
+
+        /* Disable scroll only when overlays are open */
+        body.no-scroll { overflow: hidden; }
+    </style>
+</head>
+<body>
+    
+    <!-- FLOATING EMOJI CONTAINER -->
+    <span class="floating-emoji" style="left: 10%; animation-duration: 20s; animation-delay: 0s;">🎃</span>
+    <span class="floating-emoji" style="left: 25%; animation-duration: 25s; animation-delay: 5s;">👻</span>
+    <span class="floating-emoji" style="left: 40%; animation-duration: 18s; animation-delay: 10s;">🧙‍♀️</span>
+    <span class="floating-emoji" style="left: 55%; animation-duration: 30s; animation-delay: 15s;">🦇</span>
+    <span class="floating-emoji" style="left: 70%; animation-duration: 22s; animation-delay: 20s;">🕸️</span>
+    <span class="floating-emoji" style="left: 85%; animation-duration: 28s; animation-delay: 2s;">🕷️</span>
+    <span class="floating-emoji" style="left: 5%; animation-duration: 15s; animation-delay: 8s;">💀</span>
+    <span class="floating-emoji" style="left: 90%; animation-duration: 23s; animation-delay: 12s;">🔮</span>
+    <!-- END FLOATING EMOJI CONTAINER -->
+
+    <header>
+        <h1>⏱️ Time Warp Tense Challenge🚀</h1>
+    </header>
+
+    <div class="scoreboard">
+        <h2>⚔️ TEAM SCOREBOARD ⚔️</h2>
+        <table>
+            <thead>
+                <tr><th>Team</th><th>Score</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Team Bats 🦇</td><td id="score-bats">0</td></tr>
+                <tr><td>Team Spiders 🕷️</td><td id="score-spiders">0</td></tr>
+                <tr><td>Team Wolves 🐺</td><td id="score-wolves">0</td></tr>
+                <tr><td>Team Ghosts 👻</td><td id="score-ghosts">0</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="challenge-box">
+        <h2 id="challenge-title">🧠 CHALLENGE: Loading... 🧠</h2>
+        <div class="prompt-box">
+            <p id="prompt-task">Click 'NEXT CHALLENGE' or 'RESET GAME' to begin.</p>
+        </div>
+        
+        <!-- VOICE/LISTENING AREA -->
+        <div id="listening-area">
+            Click 'START LISTENING' below when a team is ready to speak the answer.
+        </div>
+
+        <div class="controls">
+            <!-- New Listen Button -->
+            <button class="action-button listen-button" onclick="startListening()" type="button">👂 START LISTENING</button>
+            
+            <button class="action-button new-challenge-button" onclick="initiateNewChallenge()" type="button">NEXT CHALLENGE 🔄</button>
+            <button class="action-button reveal-button" onclick="revealAnswer()" type="button">🔑 REVEAL ANSWER</button>
+
+            <!-- Removed Tense Guide Button -->
+            
+            <hr style="border-top: 2px dashed #34495e; margin: 15px 0 10px 0;">
+            
+            <!-- CHALLENGE SETTING -->
+            <div class="challenge-setting">
+                <span>Total Challenges for Game (max 60):</span>
+                <input type="number" id="max-challenges-input" value="15" min="1" max="60">
+            </div>
+            
+            <button class="action-button" onclick="resetScoreboard()" type="button">RESET GAME (APPLY CHALLENGE COUNT) 0️⃣</button>
+            
+            <hr style="border-top: 2px dashed #34495e; margin: 15px 0 10px 0;">
+            
+            <!-- TEACHER SCORING (Hands-Free) -->
+            <h3 style="margin: 5px 0; color: #f39c12; font-family: 'Roboto', sans-serif;">TEACHER SCORING (Click Winner to Award +3)</h3>
+            <div class="score-button-grid">
+                <button class="score-button score-bats" data-team="Bats" onclick="awardPoints('Bats')">BATS WIN! 🦇</button>
+                <button class="score-button score-spiders" data-team="Spiders" onclick="awardPoints('Spiders')">SPIDERS WIN! 🕷️</button>
+                <button class="score-button score-wolves" data-team="Wolves" onclick="awardPoints('Wolves')">WOLVES WIN! 🐺</button>
+                <button class="score-button score-ghosts" data-team="Ghosts" onclick="awardPoints('Ghosts')">GHOSTS WIN! 👻</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        🎃🧙Created by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved 🧙🎃
+    </footer>
+
+    <script>
+        // *** JAVASCRIPT LOGIC FOR TIME WARP TRIVIA ***
+        let currentChallengeIndex = -1;
+        let shuffledChallenges = [];
+        let answerSpoken = false; 
+        let MAX_CHALLENGES_USED = 15; // Increased default to 15
+
+        // --- 60 Tense Challenges (Combined Tenses - Verbs in Brackets) ---
+        const allChallenges = [
+            { sentence: "While I [watch] TV, my mom suddenly [knock] on the door.", answer: "While I <strong>was watching</strong> TV, my mom suddenly <strong>knocked</strong> on the door." },
+            { sentence: "By the time we [get] there, they already [eat] all the cake.", answer: "By the time we <strong>got</strong> there, they <strong>had already eaten</strong> all the cake." },
+            { sentence: "She usually [drink] coffee, but today she [try] tea.", answer: "She usually <strong>drinks</strong> coffee, but today she <strong>is trying</strong> tea." },
+            { sentence: "If it [rain] tomorrow, we [stay] home and [play] games.", answer: "If it <strong>rains</strong> tomorrow, we <strong>will stay</strong> home and <strong>play</strong> games." },
+            { sentence: "I [not/see] John since he [move] to the new city.", answer: "I <strong>haven't seen</strong> John since he <strong>moved</strong> to the new city." },
+            { sentence: "They [work] on this project for three months when it [fail].", answer: "They <strong>had been working</strong> on this project for three months when it <strong>failed</strong>." },
+            { sentence: "Look! The bus [arrive]! We [be] late if we [not/hurry].", answer: "Look! The bus <strong>is arriving</strong>! We <strong>will be</strong> late if we <strong>don't hurry</strong>." },
+            { sentence: "He [travel] around the world, so he [know] many languages.", answer: "He <strong>has travelled</strong> around the world, so he <strong>knows</strong> many languages." },
+            { sentence: "Yesterday, they [not/finish] the job because the power [go] out.", answer: "Yesterday, they <strong>didn't finish</strong> the job because the power <strong>went</strong> out." },
+            { sentence: "This time next week, I [lie] on the beach and [enjoy] the sun.", answer: "This time next week, I <strong>will be lying</strong> on the beach and <strong>enjoying</strong> the sun." },
+            { sentence: "When I [wake] up, I [realize] that it [snow] all night.", answer: "When I <strong>woke</strong> up, I <strong>realized</strong> that it <strong>had been snowing</strong> all night." },
+            { sentence: "We [be] going to [visit] Spain, but then we [change] our minds.", answer: "We <strong>were going to visit</strong> Spain, but then we <strong>changed</strong> our minds." },
+            { sentence: "She [always/complain] about noise, which [annoy] everyone.", answer: "She <strong>is always complaining</strong> about noise, which <strong>annoys</strong> everyone." },
+            { sentence: "Since 2010, the company [build] more than twenty schools.", answer: "Since 2010, the company <strong>has built</strong> more than twenty schools." },
+            { sentence: "They [talk] for an hour when the principal [walk] into the room.", answer: "They <strong>had been talking</strong> for an hour when the principal <strong>walked</strong> into the room." },
+            { sentence: "If you [study] hard, you [pass] the exam easily next week.", answer: "If you <strong>study</strong> hard, you <strong>will pass</strong> the exam easily next week." },
+            { sentence: "We [live] in this house since we [marry] ten years ago.", answer: "We <strong>have lived</strong> in this house since we <strong>got married</strong> ten years ago." },
+            { sentence: "I [believe] he [tell] us the truth, but I [not/be] sure.", answer: "I <strong>believe</strong> he <strong>is telling</strong> us the truth, but I <strong>am not</strong> sure." },
+            { sentence: "Before the meeting [start], I already [send] the emails.", answer: "Before the meeting <strong>started</strong>, I <strong>had already sent</strong> the emails." },
+            { sentence: "What [you/do] tomorrow evening? I [be] free if you [want] to meet.", answer: "What <strong>are you doing</strong> tomorrow evening? I <strong>am</strong> free if you <strong>want</strong> to meet." },
+            { sentence: "She [feel] sick because she [eat] too much chocolate.", answer: "She <strong>is feeling</strong> sick because she <strong>ate</strong> too much chocolate." },
+            { sentence: "The children [play] outside while their parents [clean] the kitchen.", answer: "The children <strong>were playing</strong> outside while their parents <strong>were cleaning</strong> the kitchen." },
+            { sentence: "My plane [leave] at 8 AM, so I [have] to [wake] up early.", answer: "My plane <strong>leaves</strong> at 8 AM, so I <strong>have</strong> to <strong>wake</strong> up early." },
+            { sentence: "I [not/know] what to do; I [think] about it all morning.", answer: "I <strong>don't know</strong> what to do; I <strong>have been thinking</strong> about it all morning." },
+            { sentence: "Before she [could/answer], the phone suddenly [ring].", answer: "Before she <strong>could answer</strong>, the phone suddenly <strong>rang</strong>." },
+            { sentence: "He [never/visit] Italy, but he [hope] he [go] next year.", answer: "He <strong>has never visited</strong> Italy, but he <strong>hopes</strong> he <strong>will go</strong> next year." },
+            { sentence: "Why [you/smell] the soup? [It/burn]?", answer: "Why <strong>are you smelling</strong> the soup? <strong>Is it burning</strong>?" },
+            { sentence: "They [buy] a new car because their old one [break] down.", answer: "They <strong>bought</strong> a new car because their old one <strong>had broken</strong> down." },
+            { sentence: "We [go] to the cinema on Saturday. [You/want] to [come]?", answer: "We <strong>are going</strong> to the cinema on Saturday. <strong>Do you want</strong> to <strong>come</strong>?" },
+            { sentence: "When he [see] the lion, he [scream] and [run] away.", answer: "When he <strong>saw</strong> the lion, he <strong>screamed</strong> and <strong>ran</strong> away." },
+            { sentence: "I [be] exhausted because I [run] for two hours.", answer: "I <strong>am</strong> exhausted because I <strong>have been running</strong> for two hours." },
+            { sentence: "She [finish] her degree next month, and then she [look] for a job.", answer: "She <strong>is finishing</strong> her degree next month, and then she <strong>will look</strong> for a job." },
+            { sentence: "The baby [cry] because he [be] hungry now.", answer: "The baby <strong>is crying</strong> because he <strong>is</strong> hungry now." },
+            { sentence: "I [am going to/cook] dinner, but first I [must/buy] ingredients.", answer: "I <strong>am going to cook</strong> dinner, but first I <strong>must buy</strong> ingredients." },
+            { sentence: "After he [find] the keys, he [remember] where he [put] them.", answer: "After he <strong>had found</strong> the keys, he <strong>remembered</strong> where he <strong>had put</strong> them." },
+            { sentence: "We [listen] to the radio when the news report [interrupt] the music.", answer: "We <strong>were listening</strong> to the radio when the news report <strong>interrupted</strong> the music." },
+            { sentence: "He [always/make] silly jokes when the teacher [is] talking.", answer: "He <strong>is always making</strong> silly jokes when the teacher <strong>is</strong> talking." },
+            { sentence: "They [know] each other since they [be] children.", answer: "They <strong>have known</strong> each other since they <strong>were</strong> children." },
+            { sentence: "She [promise] she [call] me, but she [not/do] it yet.", answer: "She <strong>promised</strong> she <strong>would call</strong> me, but she <strong>hasn't done</strong> it yet." },
+            { sentence: "By the end of the year, I [read] fifty books.", answer: "By the end of the year, I <strong>will have read</strong> fifty books." },
+            { sentence: "I [try] to [fix] this computer all afternoon.", answer: "I <strong>have been trying</strong> to <strong>fix</strong> this computer all afternoon." },
+            { sentence: "The shop [open] at 9 AM every day, and it [close] at 6 PM.", answer: "The shop <strong>opens</strong> at 9 AM every day, and it <strong>closes</strong> at 6 PM." },
+            { sentence: "The old man [fall] as he [cross] the road.", answer: "The old man <strong>fell</strong> as he <strong>was crossing</strong> the road." },
+            { sentence: "Before we [start] the hike, we [check] the map.", answer: "Before we <strong>started</strong> the hike, we <strong>had checked</strong> the map." },
+            { sentence: "Look at the sky! It [be] going to [rain] very soon.", answer: "Look at the sky! It <strong>is going to rain</strong> very soon." },
+            { sentence: "She [bake] a cake, and that is why the kitchen [smell] so good.", answer: "She <strong>has baked</strong> a cake, and that is why the kitchen <strong>smells</strong> so good." },
+            { sentence: "I think the train [be] delayed, so I [wait] here.", answer: "I <strong>think</strong> the train <strong>is</strong> delayed, so I <strong>will wait</strong> here." },
+            { sentence: "While the students [take] the test, the professor [walk] around the room.", answer: "While the students <strong>were taking</strong> the test, the professor <strong>walked</strong> around the room." },
+            { sentence: "They [never/be] to Asia, but they [plan] a trip next spring.", answer: "They <strong>have never been</strong> to Asia, but they <strong>are planning</strong> a trip next spring." },
+            { sentence: "When she [finally/get] home, her husband already [prepare] dinner.", answer: "When she <strong>finally got</strong> home, her husband <strong>had already prepared</strong> dinner." },
+            { sentence: "We [discuss] the plan later; I [be] busy right now.", answer: "We <strong>will discuss</strong> the plan later; I <strong>am</strong> busy right now." },
+            { sentence: "He [be] tired because he [drive] all day long.", answer: "He <strong>is</strong> tired because he <strong>has been driving</strong> all day long." },
+            { sentence: "The film [start] at 8 PM, so we [must/leave] now.", answer: "The film <strong>starts</strong> at 8 PM, so we <strong>must leave</strong> now." },
+            { sentence: "I [just/hear] the news, so I [not/know] what to [think].", answer: "I <strong>have just heard</strong> the news, so I <strong>don't know</strong> what to <strong>think</strong>." },
+            { sentence: "What [you/do] when I [call] you last night?", answer: "What <strong>were you doing</strong> when I <strong>called</strong> you last night?" },
+            { sentence: "If she [call] me back, I [tell] her the truth immediately.", answer: "If she <strong>calls</strong> me back, I <strong>will tell</strong> her the truth immediately." },
+            { sentence: "They [paint] the room, and the furniture [be] all covered up.", answer: "They <strong>have painted</strong> the room, and the furniture <strong>is</strong> all covered up." },
+            { sentence: "She [go] to the market, and she [be] back in an hour.", answer: "She <strong>has gone</strong> to the market, and she <strong>will be</strong> back in an hour." },
+            { sentence: "I [not/go] out today because I [already/make] plans.", answer: "I <strong>am not going</strong> out today because I <strong>have already made</strong> plans." },
+            { sentence: "He [always/lose] his keys, which [drive] his wife mad.", answer: "He <strong>is always losing</strong> his keys, which <strong>drives</strong> his wife mad." },
+            // Additional sentences to reach 60 for robustness, with simple combinations
+            { sentence: "Before she [move] to London, she [live] in Paris for two years.", answer: "Before she <strong>moved</strong> to London, she <strong>had lived</strong> in Paris for two years." },
+            { sentence: "We [go] to the museum if the weather [be] nice.", answer: "We <strong>will go</strong> to the museum if the weather <strong>is</strong> nice." },
+            { sentence: "I [read] a book when the lights suddenly [go] out.", answer: "I <strong>was reading</strong> a book when the lights suddenly <strong>went</strong> out." },
+            { sentence: "By Christmas, I [work] here for exactly one year.", answer: "By Christmas, I <strong>will have worked</strong> here for exactly one year." },
+            { sentence: "They [watch] the match on TV right now.", answer: "They <strong>are watching</strong> the match on TV right now." },
+            { sentence: "She [not/come] to the party because she [have] a cold.", answer: "She <strong>didn't come</strong> to the party because she <strong>had</strong> a cold." },
+            { sentence: "He [just/finish] his homework, so he [can/go] out.", answer: "He <strong>has just finished</strong> his homework, so he <strong>can go</strong> out." },
+            { sentence: "What [you/do] after you [leave] school today?", answer: "What <strong>are you going to do</strong> after you <strong>leave</strong> school today?" },
+            { sentence: "I [look] for my phone all morning, but I still [not/find] it.", answer: "I <strong>have been looking</strong> for my phone all morning, but I still <strong>haven't found</strong> it." },
+            { sentence: "Every summer, we [visit] our grandparents at the seaside.", answer: "Every summer, we <strong>visit</strong> our grandparents at the seaside." },
+        ];
+
+        // Utility function to shuffle an array (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+
+        // --- Core Game Functions ---
+        function updateScore(team, points) {
+            const scoreElement = document.getElementById(`score-${team.toLowerCase()}`);
+            
+            if (scoreElement) {
+                let currentScore = parseInt(scoreElement.innerText) || 0;
+                currentScore += points;
+                scoreElement.innerText = currentScore;
+            }
+        }
+
+        function resetScoreboard() {
+            // Read and validate the new max challenge count
+            const inputElement = document.getElementById('max-challenges-input');
+            let newMax = parseInt(inputElement.value);
+
+            // Updated max validation to 60 (the size of allChallenges)
+            if (isNaN(newMax) || newMax < 1 || newMax > allChallenges.length) {
+                newMax = Math.min(15, allChallenges.length);
+                inputElement.value = newMax;
+            }
+            
+            MAX_CHALLENGES_USED = newMax;
+
+            // Reset scores in the DOM
+            document.getElementById('score-bats').innerText = 0;
+            document.getElementById('score-spiders').innerText = 0;
+            document.getElementById('score-wolves').innerText = 0;
+            document.getElementById('score-ghosts').innerText = 0;
+            
+            // Re-shuffle all challenges and slice based on the new max
+            shuffledChallenges = shuffleArray([...allChallenges]).slice(0, MAX_CHALLENGES_USED);
+            
+            initiateNewChallenge(true); 
+            
+            const area = document.getElementById('listening-area');
+            area.innerHTML = `Game Reset. <strong>${MAX_CHALLENGES_USED}</strong> Challenges Loaded. Click 'START LISTENING' below when ready.`;
+            
+            document.getElementById('challenge-title').innerHTML = '🧠 CURRENT CHALLENGE: GAME RESET! 🧠';
+        }
+        
+        // Function called by the WIN buttons
+        function awardPoints(team) {
+            if (!answerSpoken) {
+                const area = document.getElementById('listening-area');
+                area.innerHTML = '🛑 ERROR: Click \'START LISTENING\' first to confirm an answer was given.';
+                area.style.backgroundColor = '#e74c3c'; // Error color
+                area.style.borderColor = '#c0392b';
+                return;
+            }
+            
+            updateScore(team, 3);
+            
+            // Check if all challenges in the chosen set have been completed
+            if (currentChallengeIndex + 1 >= shuffledChallenges.length) {
+                const area = document.getElementById('listening-area');
+                area.innerHTML = '🏆 GAME OVER! Click RESET GAME to start a new set of challenges.';
+                area.style.backgroundColor = '#1c2e40';
+                area.style.borderColor = '#f39c12';
+                document.getElementById('challenge-title').innerHTML = '🏆 GAME OVER! 🏆';
+            } else {
+                initiateNewChallenge(); // Automatically advance
+            }
+        }
+        
+        // --- New Reveal Answer Logic ---
+        function revealAnswer() {
+            if (currentChallengeIndex < 0 || currentChallengeIndex >= shuffledChallenges.length) {
+                // Prevent error if no challenge is loaded
+                return;
+            }
+
+            const currentChallenge = shuffledChallenges[currentChallengeIndex];
+            const promptBox = document.getElementById('prompt-task');
+            const challengeBox = document.querySelector('.challenge-box');
+
+            // Store original color/text
+            const originalText = shuffledChallenges[currentChallengeIndex].sentence; 
+            const originalBorderColor = challengeBox.style.borderColor;
+
+            // Display the answer
+            promptBox.innerHTML = `✅ CORRECT: ${currentChallenge.answer}`;
+            promptBox.style.color = '#2ecc71'; // Green color
+            challengeBox.style.borderColor = '#2ecc71'; // Change border to green
+
+            // Revert display after 8 seconds (or until next challenge is loaded)
+            setTimeout(() => {
+                // Only revert if the challenge hasn't been advanced and the answer is still showing
+                if (promptBox.innerHTML.includes(`✅ CORRECT: ${currentChallenge.answer}`)) {
+                    promptBox.innerHTML = originalText;
+                    promptBox.style.color = '#ecf0f1'; // Back to light gray
+                    challengeBox.style.borderColor = originalBorderColor;
+                }
+            }, 8000);
+        }
+
+
+        // --- Voice/Submission Simulation ---
+        function startListening() {
+            if (currentChallengeIndex + 1 > shuffledChallenges.length) {
+                 // Game is over, prevent listening
+                return;
+            }
+
+            const area = document.getElementById('listening-area');
+            
+            // 1. Simulate "Listening" state
+            area.innerHTML = '🔴 LISTENING... SPEAK NOW! (Teacher, click a score button when the team finishes.)';
+            area.style.backgroundColor = '#5c0000';
+            area.style.borderColor = '#e74c3c';
+            
+            // 2. Set the flag immediately, but keep the UI in the listening state
+            answerSpoken = true;
+            
+            // We keep the timer here to reset the visual state after a few seconds
+            setTimeout(() => {
+                // If the teacher hasn't scored yet, revert to a subtle ready state
+                if (answerSpoken) { 
+                    area.innerHTML = '✅ ANSWER PENDING. Score the answer or skip to the next challenge.';
+                    area.style.backgroundColor = '#1c2e40';
+                    area.style.borderColor = '#2ecc71';
+                }
+            }, 5000); // 5 second visual feedback change
+        }
+
+        // --- Main Challenge Logic ---
+        function initiateNewChallenge(reset = false) {
+            if (!reset && currentChallengeIndex + 1 >= shuffledChallenges.length) {
+                // Game is over
+                const area = document.getElementById('listening-area');
+                area.innerHTML = '🏆 GAME OVER! Click RESET GAME to start a new set of challenges.';
+                area.style.backgroundColor = '#1c2e40';
+                area.style.borderColor = '#f39c12';
+                document.getElementById('challenge-title').innerHTML = '🏆 GAME OVER! 🏆';
+                return; 
+            }
+
+            if (reset) {
+                currentChallengeIndex = -1; 
+            }
+            
+            const previousIndex = currentChallengeIndex;
+            
+            // Cycle through the sliced/shuffled array
+            currentChallengeIndex = (currentChallengeIndex + 1) % shuffledChallenges.length;
+            
+            const nextChallenge = shuffledChallenges[currentChallengeIndex];
+            
+            // Reset listening state
+            answerSpoken = false;
+            const area = document.getElementById('listening-area');
+            area.innerHTML = 'Click \'START LISTENING\' below when a team is ready to speak the answer.';
+            area.style.backgroundColor = '#1c2e40';
+            area.style.borderColor = '#3498db';
+
+            // Reset prompt box appearance from any reveal
+            const promptBox = document.getElementById('prompt-task');
+            promptBox.style.color = '#ecf0f1';
+            document.querySelector('.challenge-box').style.borderColor = '#f39c12';
+            
+            // Simplified display: only shows the sentence.
+            document.getElementById('challenge-title').innerHTML = `🧠 CHALLENGE ${currentChallengeIndex + 1} of ${shuffledChallenges.length} 🧠`;
+            promptBox.innerHTML = nextChallenge.sentence;
+            
+            // Clean up the unused "prompt-structure" element if it exists
+            const promptStructureElement = document.getElementById('prompt-structure');
+            if (promptStructureElement) {
+                promptStructureElement.style.display = 'none';
+            }
+
+
+            // Visual feedback for cycling
+            if (previousIndex === shuffledChallenges.length - 1 && currentChallengeIndex === 0 && !reset) {
+                 document.getElementById('challenge-title').innerHTML = `🧠 CHALLENGES RECYCLED (1 of ${shuffledChallenges.length}) 🧠`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputElement = document.getElementById('max-challenges-input');
+            
+            // Initial setup for MAX_CHALLENGES_USED
+            MAX_CHALLENGES_USED = parseInt(inputElement.value);
+
+            if (isNaN(MAX_CHALLENGES_USED) || MAX_CHALLENGES_USED < 1 || MAX_CHALLENGES_USED > allChallenges.length) {
+                MAX_CHALLENGES_USED = 15;
+                inputElement.value = 15;
+            }
+
+            shuffledChallenges = shuffleArray([...allChallenges]).slice(0, MAX_CHALLENGES_USED);
+            
+            // Explicitly expose ALL functions 
+            window.initiateNewChallenge = initiateNewChallenge;
+            window.resetScoreboard = resetScoreboard;
+            window.awardPoints = awardPoints;
+            window.startListening = startListening;
+            window.revealAnswer = revealAnswer; // Exposed new function
+
+            // Initialize the first challenge
+            initiateNewChallenge();
+            
+        });
+    </script>
+
+</body>
+</html>
